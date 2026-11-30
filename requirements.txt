@@ -1,0 +1,42 @@
+import asyncio
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from mcp import Client
+from student_toolkit.server import mcp
+
+
+async def main():
+    # Connect to the server object directly (in-process)
+    async with Client(mcp) as client:
+        # 1. List tools (discovery)
+        tools = await client.list_tools()
+        print("=== Discovered tools ===")
+        for t in tools:
+            print(f"- {t.name}: {t.description}")
+        
+        # 2. Call calculate_percentage with valid input
+        print("\n=== Calling calculate_percentage(378, 450) ===")
+        result = await client.call_tool("calculate_percentage", {
+            "obtained_marks": 378,
+            "total_marks": 450
+        })
+        print(result)
+        
+        # 3. Call with invalid input (total_marks = 0)
+        print("\n=== Calling calculate_percentage(450, 0) ===")
+        try:
+            result = await client.call_tool("calculate_percentage", {
+                "obtained_marks": 450,
+                "total_marks": 0
+            })
+            print(result)
+        except Exception as e:
+            print(f"Error received: {type(e).__name__}: {e}")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+
