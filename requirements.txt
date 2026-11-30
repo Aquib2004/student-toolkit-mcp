@@ -1,1 +1,1 @@
-echo mcp[cli] > requirements.txt
+echo mcp[cli] 
